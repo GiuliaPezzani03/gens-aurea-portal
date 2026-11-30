@@ -335,9 +335,10 @@
     async function loadStudenti() {
         try {
             const res = await fetch(`${API}/studenti`);
+            const text = await res.text();
             let data;
-            try { data = await res.json(); }
-            catch { const t = await res.text().catch(() => ''); document.getElementById('studentiTableBody').innerHTML = `<tr><td colspan="7" class="loading" style="color:#dc6f6f">Server error: ${t.substring(0, 300)}</td></tr>`; return; }
+            try { data = JSON.parse(text); }
+            catch { document.getElementById('studentiTableBody').innerHTML = `<tr><td colspan="7" class="loading" style="color:#dc6f6f">Server error: ${text.substring(0, 300)}</td></tr>`; return; }
             const tbody = document.getElementById('studentiTableBody');
             tbody.innerHTML = data.length === 0
                 ? '<tr><td colspan="7" class="loading">Nessuno studente registrato</td></tr>'
@@ -474,9 +475,9 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
+            const text = await res.text();
             let data;
-            try { data = await res.json(); }
-            catch { const t = await res.text().catch(() => 'nessuna risposta'); showAlert('alertIscrizione', `✗ Server error: ${t.substring(0, 300)}`, 'error'); return; }
+            try { data = JSON.parse(text); } catch { showAlert('alertIscrizione', `✗ Server error: ${text.substring(0, 300)}`, 'error'); return; }
 
             if (res.ok) {
                 showAlert('alertIscrizione',
