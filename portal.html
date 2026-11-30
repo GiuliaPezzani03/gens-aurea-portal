@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portale Iscrizioni — Multiversity</title>
+    <title>GensAurea — Portale Iscrizioni (API-Led Demo)</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -14,7 +14,6 @@
             min-height: 100vh;
         }
 
-        /* ---- Header ---- */
         .header {
             background: linear-gradient(135deg, #0f1828 0%, #111e34 100%);
             border-bottom: 2px solid #3a7bd5;
@@ -23,316 +22,155 @@
             align-items: center;
             gap: 20px;
         }
-        .header-logo {
-            font-size: 22px;
-            font-weight: 700;
-            letter-spacing: 3px;
-            color: #4a90d9;
-            text-transform: uppercase;
-        }
+        .header-logo { font-size: 22px; font-weight: 700; letter-spacing: 3px; color: #4a90d9; text-transform: uppercase; }
         .header-divider { width: 1px; height: 32px; background: #3a7bd5; opacity: 0.4; }
         .header-subtitle { font-size: 13px; color: #6a90b0; letter-spacing: 1px; text-transform: uppercase; }
         .header-badge {
             margin-left: auto;
-            background: #1e3a1e;
-            border: 1px solid #3a7a3a;
-            color: #6fdc6f;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 11px;
-            letter-spacing: 1px;
+            background: #1e3a1e; border: 1px solid #3a7a3a; color: #6fdc6f;
+            padding: 4px 12px; border-radius: 20px; font-size: 11px; letter-spacing: 1px;
         }
         .header-badge::before { content: '● '; }
 
-        /* ---- Layout ---- */
-        .container {
-            display: grid;
-            grid-template-columns: 480px 1fr;
-            gap: 24px;
-            padding: 28px 32px;
-            max-width: 1300px;
-            margin: 0 auto;
+        .api-badge {
+            background: #1a1f35; border: 1px solid #3a7bd5; color: #4a90d9;
+            padding: 3px 10px; border-radius: 12px; font-size: 10px; letter-spacing: 1px; font-family: monospace;
         }
 
-        /* ---- Card ---- */
+        .container { display: grid; grid-template-columns: 480px 1fr; min-height: calc(100vh - 70px); }
+
+        .sidebar {
+            background: #0d1526;
+            border-right: 1px solid #1e2d4a;
+            padding: 28px 24px;
+            display: flex; flex-direction: column; gap: 24px;
+        }
+
+        .main { padding: 28px 32px; }
+
         .card {
-            background: #101828;
-            border: 1px solid #1e2e44;
-            border-radius: 12px;
-            padding: 28px;
+            background: #111928;
+            border: 1px solid #1e2d4a;
+            border-radius: 10px;
+            padding: 20px 22px;
         }
         .card-title {
-            font-size: 13px;
-            font-weight: 600;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            color: #4a90d9;
-            margin-bottom: 24px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #1e2e44;
+            font-size: 13px; font-weight: 600; letter-spacing: 1.5px;
+            color: #4a90d9; text-transform: uppercase; margin-bottom: 16px;
+            display: flex; align-items: center; gap: 10px;
         }
 
-        /* ---- Form ---- */
-        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-        .form-group { margin-bottom: 16px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
         .form-group.full { grid-column: 1 / -1; }
-        label {
-            display: block;
-            font-size: 11px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            color: #6080a0;
-            margin-bottom: 6px;
-        }
+        label { font-size: 11px; color: #6a90b0; letter-spacing: 0.5px; text-transform: uppercase; }
         input, select {
-            width: 100%;
-            background: #0a0f1e;
-            border: 1px solid #1e2e44;
-            border-radius: 8px;
-            padding: 10px 14px;
-            color: #e0e8f0;
-            font-size: 14px;
+            background: #0d1526; border: 1px solid #1e2d4a; border-radius: 6px;
+            color: #e0e8f0; padding: 9px 12px; font-size: 13px; outline: none;
             transition: border-color 0.2s;
-            outline: none;
         }
         input:focus, select:focus { border-color: #4a90d9; }
-        select option { background: #101828; }
+        select option { background: #0d1526; }
 
-        .section-label {
-            font-size: 11px;
-            font-weight: 600;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            color: #4a90d9;
-            opacity: 0.7;
-            margin: 20px 0 14px;
-            padding-top: 16px;
-            border-top: 1px solid #1e2e44;
+        .hint { font-size: 10px; color: #4a6080; margin-top: 3px; }
+        .hint.warn { color: #d97a3a; }
+        .hint.error { color: #d94a4a; }
+
+        .btn {
+            padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer;
+            font-size: 13px; font-weight: 600; letter-spacing: 0.5px; transition: all 0.2s;
         }
+        .btn-primary { background: #3a7bd5; color: white; }
+        .btn-primary:hover { background: #4a8be5; }
+        .btn-secondary { background: #1e2d4a; color: #4a90d9; border: 1px solid #3a7bd5; }
+        .btn-secondary:hover { background: #2a3d5a; }
+        .btn-sm { padding: 6px 14px; font-size: 12px; }
 
-        /* ---- Button ---- */
-        .btn-submit {
-            width: 100%;
-            padding: 14px;
-            background: linear-gradient(135deg, #3a7bd5, #2255a0);
-            border: none;
-            border-radius: 8px;
-            color: #ffffff;
-            font-size: 14px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            cursor: pointer;
-            margin-top: 8px;
-            transition: opacity 0.2s, transform 0.1s;
-        }
-        .btn-submit:hover { opacity: 0.9; }
-        .btn-submit:active { transform: scale(0.99); }
-        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
-
-        /* ---- Alert ---- */
         .alert {
+            margin-top: 12px; padding: 10px 14px; border-radius: 6px; font-size: 12px;
             display: none;
-            padding: 14px 16px;
-            border-radius: 8px;
-            font-size: 13px;
-            margin-top: 16px;
-            line-height: 1.5;
         }
-        .alert.success {
-            background: #1a3a1a;
-            border: 1px solid #3a7a3a;
-            color: #80dc80;
-            display: block;
-        }
-        .alert.error {
-            background: #3a1a1a;
-            border: 1px solid #7a3a3a;
-            color: #dc8080;
-            display: block;
-        }
+        .alert.show { display: block; }
+        .alert-success { background: #1a2e1a; border: 1px solid #3a7a3a; color: #6fdc6f; }
+        .alert-error { background: #2e1a1a; border: 1px solid #7a3a3a; color: #dc6f6f; }
+        .alert-warn { background: #2e2a1a; border: 1px solid #7a6a3a; color: #dccc6f; }
 
-        /* ---- Tabella studenti ---- */
-        .table-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 4px;
-        }
-        .refresh-info { font-size: 11px; color: #3a5a7a; }
-        .refresh-dot {
-            display: inline-block;
-            width: 6px; height: 6px;
-            background: #4a90d9;
-            border-radius: 50%;
-            margin-right: 6px;
-            animation: pulse 2s infinite;
-        }
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
-        }
-
-        .table-wrap { overflow-x: auto; margin-top: 16px; }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th {
-            text-align: left;
-            padding: 10px 12px;
-            font-size: 10px;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            color: #4060a0;
-            border-bottom: 1px solid #1e2e44;
-            white-space: nowrap;
-        }
-        td {
-            padding: 12px 12px;
-            border-bottom: 1px solid #141e30;
-            vertical-align: middle;
-        }
-        tr:last-child td { border-bottom: none; }
-        tr:hover td { background: #141e30; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th { background: #0d1526; color: #4a90d9; padding: 10px 12px; text-align: left; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; border-bottom: 1px solid #1e2d4a; }
+        td { padding: 10px 12px; border-bottom: 1px solid #141e30; color: #c0d0e0; }
+        tr:hover td { background: #111928; }
 
         .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 3px 10px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 600;
-            white-space: nowrap;
+            display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600;
         }
-        .badge-synced {
-            background: #1a3a1a;
-            border: 1px solid #3a7a3a;
-            color: #6fdc6f;
-        }
-        .badge-pending {
-            background: #1a2a3a;
-            border: 1px solid #2a5a8a;
-            color: #6aaed9;
-        }
+        .badge-green { background: #1a2e1a; color: #6fdc6f; border: 1px solid #3a7a3a; }
+        .badge-yellow { background: #2e2a1a; color: #dccc6f; border: 1px solid #7a6a3a; }
+        .badge-blue { background: #1a2040; color: #6fa0dc; border: 1px solid #3a60ba; }
 
-        .sf-id {
-            font-family: monospace;
-            font-size: 11px;
-            color: #4080c0;
-            white-space: nowrap;
+        .tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid #1e2d4a; padding-bottom: 0; }
+        .tab {
+            padding: 8px 16px; font-size: 12px; font-weight: 600; cursor: pointer;
+            color: #6a90b0; border-bottom: 2px solid transparent; transition: all 0.2s;
+            letter-spacing: 0.5px;
         }
+        .tab.active { color: #4a90d9; border-bottom-color: #4a90d9; }
+        .tab:hover { color: #c0d0e0; }
 
-        .card-white {
-            background: #ffffff;
-            border: 1px solid #d0dce8;
-            color: #1a2a3a;
-        }
-        .card-white .card-title {
-            color: #3a7bd5;
-            border-bottom-color: #d0dce8;
-        }
-        .card-white th { color: #6080a0; border-bottom-color: #d0dce8; }
-        .card-white td { border-bottom-color: #eef2f7; color: #1a2a3a; }
-        .card-white tr:hover td { background: #f4f8fc; }
-        .card-white .refresh-info { color: #8090a0; }
-        .card-white .refresh-dot { background: #3a7bd5; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
 
-        .empty-state {
-            text-align: center;
-            padding: 48px 24px;
-            color: #2a3a5a;
+        .layer-info {
+            font-size: 10px; color: #4a6080; display: flex; align-items: center;
+            gap: 6px; margin-bottom: 6px; font-family: monospace;
         }
-        .empty-state-icon { font-size: 36px; margin-bottom: 12px; }
-        .empty-state-text { font-size: 13px; }
+        .layer-exp { color: #9a6fdc; }
+        .layer-proc { color: #4a90d9; }
+        .layer-sys { color: #3aaa7a; }
 
-        /* ---- Architecture banner ---- */
-        .arch-banner {
-            margin: 0 32px 20px;
-            background: linear-gradient(135deg, #0f1828, #111e34);
-            border: 1px solid #1e2e44;
-            border-radius: 10px;
-            padding: 16px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0;
-            font-size: 12px;
-            overflow-x: auto;
-        }
-        .arch-node {
-            background: #0a0f1e;
-            border: 1px solid #3a7bd5;
-            border-radius: 8px;
-            padding: 8px 16px;
-            text-align: center;
-            white-space: nowrap;
-        }
-        .arch-node-title { font-size: 10px; color: #6080a0; letter-spacing: 1px; text-transform: uppercase; }
-        .arch-node-name { font-size: 13px; color: #4a90d9; font-weight: 600; margin-top: 2px; }
-        .arch-arrow {
-            padding: 0 10px;
-            color: #3a7bd5;
-            font-size: 18px;
-            flex-shrink: 0;
-        }
-        .arch-arrow-label { font-size: 10px; color: #3a5a7a; text-align: center; display: block; }
+        .loading { color: #4a6080; font-size: 12px; padding: 20px; text-align: center; }
+
+        .enroll-select { width: 100%; margin-bottom: 12px; }
     </style>
 </head>
 <body>
 
-    <!-- Header -->
-    <div class="header">
-        <div class="header-logo">Multiversity</div>
-        <div class="header-divider"></div>
-        <div class="header-subtitle">Portale Iscrizioni — Gestione Studenti</div>
-        <div class="header-badge">Sistema attivo</div>
-    </div>
+<div class="header">
+    <div class="header-logo">GensAurea</div>
+    <div class="header-divider"></div>
+    <div class="header-subtitle">Portale Iscrizioni</div>
+    <span class="api-badge">EXP → PROC → SYS</span>
+    <div class="header-badge">API-Led Demo</div>
+</div>
 
-    <!-- Architecture Banner -->
-    <div class="arch-banner">
-        <div class="arch-node">
-            <div class="arch-node-title">Portale Studenti</div>
-            <div class="arch-node-name">Iscrizioni Portal</div>
-        </div>
-        <div class="arch-arrow">
-            <span>→</span>
-            <span class="arch-arrow-label">salva</span>
-        </div>
-        <div class="arch-node">
-            <div class="arch-node-title">DB Centrale</div>
-            <div class="arch-node-name">H2 / Student DB</div>
-        </div>
-        <div class="arch-arrow">
-            <span>→</span>
-            <span class="arch-arrow-label">MuleSoft sync</span>
-        </div>
-        <div class="arch-node">
-            <div class="arch-node-title">Anypoint Platform</div>
-            <div class="arch-node-name">Integration Layer</div>
-        </div>
-        <div class="arch-arrow">
-            <span>→</span>
-            <span class="arch-arrow-label">upsert</span>
-        </div>
-        <div class="arch-node">
-            <div class="arch-node-title">CRM / Data Cloud</div>
-            <div class="arch-node-name">Salesforce 360</div>
-        </div>
-    </div>
+<div class="container">
 
-    <!-- Main layout -->
-    <div class="container">
+    <!-- SIDEBAR: form registrazione e iscrizione -->
+    <div class="sidebar">
 
         <!-- Form registrazione studente -->
         <div class="card">
-            <div class="card-title">Registrazione Studente</div>
+            <div class="card-title">
+                <span>Registra Studente</span>
+                <span class="api-badge layer-proc">proc-studentManagement</span>
+            </div>
+
+            <div class="layer-info">
+                <span class="layer-exp">exp-portal :8087</span> →
+                <span class="layer-proc">proc-studentMgmt :8085</span> →
+                <span class="layer-sys">sys-studenti :8081</span>
+            </div>
+
             <form id="studenteForm">
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Nome *</label>
+                        <label>Nome</label>
                         <input type="text" id="nome" placeholder="Mario"/>
+                        <span class="hint warn">Facoltativo — on-error-continue</span>
                     </div>
                     <div class="form-group">
                         <label>Cognome *</label>
-                        <input type="text" id="cognome" placeholder="Rossi" required/>
+                        <input type="text" id="cognome" placeholder="Rossi"/>
+                        <span class="hint error">Obbligatorio — on-error-propagate</span>
                     </div>
                 </div>
                 <div class="form-row">
@@ -345,195 +183,313 @@
                         <input type="text" id="telefono" placeholder="+39 02 1234567"/>
                     </div>
                 </div>
-                <div class="form-group">
-                    <label>Codice Fiscale</label>
-                    <input type="text" id="codice_fiscale" placeholder="RSSMRA80A01H501U" style="text-transform:uppercase"/>
+                <div class="form-row">
+                    <div class="form-group full">
+                        <label>Codice Fiscale</label>
+                        <input type="text" id="codice_fiscale" placeholder="RSSMRA80A01H501U" style="text-transform:uppercase"/>
+                    </div>
                 </div>
+                <button type="submit" class="btn btn-primary" style="width:100%">Registra Studente</button>
+            </form>
+            <div class="alert" id="alertStudente"></div>
+        </div>
 
-                <div class="section-label">Dettagli Iscrizione</div>
+        <!-- Form iscrizione a corso -->
+        <div class="card">
+            <div class="card-title">
+                <span>Iscrivi a Corso</span>
+                <span class="api-badge layer-proc">proc-enrollmentManagement</span>
+            </div>
 
+            <div class="layer-info">
+                <span class="layer-exp">exp-portal :8087</span> →
+                <span class="layer-proc">proc-enrollmentMgmt :8086</span> →
+                <span class="layer-proc">proc-studentMgmt :8085</span> +
+                <span class="layer-sys">sys-corsi/iscrizioni/pagamenti</span>
+            </div>
+
+            <div class="form-group" style="margin-bottom:12px">
+                <label>Studente</label>
+                <select id="enrollStudenteId" class="enroll-select">
+                    <option value="">— seleziona studente —</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:12px">
+                <label>Corso</label>
+                <select id="enrollCorsoId" class="enroll-select">
+                    <option value="">— caricamento corsi... —</option>
+                </select>
+            </div>
+            <div class="form-row">
                 <div class="form-group">
-                    <label>Facoltà / Corso di Laurea *</label>
-                    <select id="corso" required>
-                        <option value="">— seleziona corso —</option>
-                        <optgroup label="Area Economica">
-                            <option>Economia Aziendale — Triennale</option>
-                            <option>Management e Innovazione — Magistrale</option>
-                            <option>Amministrazione e Controllo — Magistrale</option>
-                        </optgroup>
-                        <optgroup label="Area Giuridica">
-                            <option>Giurisprudenza — Ciclo Unico</option>
-                            <option>Diritto del Lavoro — Master I Livello</option>
-                        </optgroup>
-                        <optgroup label="Area Tecnologica">
-                            <option>Ingegneria Informatica — Triennale</option>
-                            <option>Data Science e AI — Magistrale</option>
-                            <option>Cybersecurity — Master II Livello</option>
-                        </optgroup>
-                        <optgroup label="Area Umanistica">
-                            <option>Psicologia — Triennale</option>
-                            <option>Scienze della Comunicazione — Triennale</option>
-                            <option>Marketing Digitale — Master I Livello</option>
-                        </optgroup>
+                    <label>Tipo Iscrizione</label>
+                    <select id="tipoIscrizione">
+                        <option value="ordinaria">Ordinaria</option>
+                        <option value="fuori_corso">Fuori corso</option>
+                        <option value="udiente">Udiente</option>
                     </select>
                 </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Tipo Iscrizione</label>
-                        <select id="tipo_iscrizione">
-                            <option>Nuova Iscrizione</option>
-                            <option>Trasferimento da altro Ateneo</option>
-                            <option>Seconda Laurea</option>
-                            <option>Abbreviazione di Corso</option>
-                            <option>Singoli Esami</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Anno Accademico</label>
-                        <select id="anno_accademico">
-                            <option>2025/2026</option>
-                            <option>2026/2027</option>
-                        </select>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-submit" id="btnSubmit">
-                    Registra Studente nel Sistema
-                </button>
-                <div class="alert" id="alertBox"></div>
-            </form>
-        </div>
-
-        <!-- Tabella studenti registrati -->
-        <div class="card card-white">
-            <div class="card-title">
-                <div class="table-header">
-                    <span>Studenti Registrati</span>
-                    <span class="refresh-info">
-                        <span class="refresh-dot"></span>Aggiornamento automatico ogni 10s
-                    </span>
+                <div class="form-group">
+                    <label>Anno Accademico</label>
+                    <input type="text" id="annoAccademico" value="2024/2025"/>
                 </div>
             </div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Studente</th>
-                            <th>Corso</th>
-                            <th>Iscrizione</th>
-                            <th>Registrato</th>
-                            <th>Salesforce</th>
-                        </tr>
-                    </thead>
-                    <tbody id="studentiTableBody">
-                        <tr>
-                            <td colspan="5">
-                                <div class="empty-state">
-                                    <div class="empty-state-icon">🎓</div>
-                                    <div class="empty-state-text">Nessuno studente ancora registrato</div>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+            <button class="btn btn-secondary" style="width:100%;margin-top:12px" onclick="iscriviStudente()">Iscrivi al Corso</button>
+            <div class="alert" id="alertIscrizione"></div>
         </div>
+
     </div>
 
-    <script>
-        const API = 'https://gens-aurea-demo-qxvkfj.dw4w1g-2.gbr-e1.cloudhub.io/api/clienti';
+    <!-- MAIN: tabelle dati -->
+    <div class="main">
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('studenti')">Studenti</div>
+            <div class="tab" onclick="switchTab('corsi')">Catalogo Corsi</div>
+            <div class="tab" onclick="switchTab('iscrizioni')">Iscrizioni</div>
+        </div>
 
-        // --- Registrazione studente ---
-        document.getElementById('studenteForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btn = document.getElementById('btnSubmit');
-            const alertBox = document.getElementById('alertBox');
-            btn.disabled = true;
-            btn.textContent = 'Registrazione in corso...';
-            alertBox.className = 'alert';
-            alertBox.style.display = 'none';
+        <!-- Tab Studenti -->
+        <div class="tab-content active" id="tab-studenti">
+            <div class="layer-info" style="margin-bottom:16px">
+                Dati da: <span class="layer-exp">exp-portal :8087</span> →
+                <span class="layer-proc">proc-studentMgmt :8085</span> →
+                <span class="layer-sys">sys-studenti :8081</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Nome</th><th>Cognome</th><th>Email</th><th>Telefono</th><th>CF</th><th>Azioni</th>
+                    </tr>
+                </thead>
+                <tbody id="studentiTableBody">
+                    <tr><td colspan="7" class="loading">Caricamento...</td></tr>
+                </tbody>
+            </table>
+        </div>
 
-            const body = {
-                nome:             document.getElementById('nome').value.trim(),
-                cognome:          document.getElementById('cognome').value.trim(),
-                email:            document.getElementById('email').value.trim(),
-                telefono:         document.getElementById('telefono').value.trim(),
-                codice_fiscale:   document.getElementById('codice_fiscale').value.trim().toUpperCase(),
-                negozio:          document.getElementById('corso').value,
-                tipo_transazione: document.getElementById('tipo_iscrizione').value + ' — ' + document.getElementById('anno_accademico').value,
-                valore_oro:       0
-            };
+        <!-- Tab Corsi -->
+        <div class="tab-content" id="tab-corsi">
+            <div class="layer-info" style="margin-bottom:16px">
+                Dati da: <span class="layer-exp">exp-portal :8087</span> →
+                <span class="layer-sys">sys-corsi :8082</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Corso</th><th>Facoltà</th><th>Crediti</th><th>Posti Disponibili</th><th>Anno</th>
+                    </tr>
+                </thead>
+                <tbody id="corsiTableBody">
+                    <tr><td colspan="6" class="loading">Caricamento...</td></tr>
+                </tbody>
+            </table>
+        </div>
 
-            try {
-                const res = await fetch(API, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(body)
-                });
-                const data = await res.json();
+        <!-- Tab Iscrizioni -->
+        <div class="tab-content" id="tab-iscrizioni">
+            <div class="layer-info" style="margin-bottom:16px">
+                Dati da: <span class="layer-exp">exp-portal :8087</span> →
+                <span class="layer-proc">proc-enrollmentMgmt :8086</span> →
+                <span class="layer-sys">sys-iscrizioni :8083</span> + <span class="layer-sys">sys-corsi :8082</span>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px">
+                <select id="filterStudente" style="padding:8px 12px;font-size:12px;background:#0d1526;border:1px solid #1e2d4a;color:#e0e8f0;border-radius:6px">
+                    <option value="">— seleziona studente —</option>
+                </select>
+                <button class="btn btn-secondary btn-sm" onclick="loadIscrizioni()">Cerca</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Corso</th><th>Tipo</th><th>Anno</th><th>Stato</th><th>Data</th>
+                    </tr>
+                </thead>
+                <tbody id="iscrizioniTableBody">
+                    <tr><td colspan="6" class="loading">Seleziona uno studente</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 
-                if (res.ok) {
-                    alertBox.className = 'alert success';
-                    alertBox.innerHTML = `✓ <strong>${data.cliente}</strong> registrato con successo!<br>
-                        <small style="opacity:0.8">Corso: ${data.negozio} · Sincronizzazione Salesforce: ${data.sincronizzazione}</small>`;
-                    alertBox.style.display = 'block';
-                    document.getElementById('studenteForm').reset();
-                    setTimeout(loadStudenti, 3000);
-                } else {
-                    throw new Error(data.message || 'Errore sconosciuto');
-                }
-            } catch (err) {
-                alertBox.className = 'alert error';
-                alertBox.innerHTML = `✗ Errore: ${err.message}`;
-                alertBox.style.display = 'block';
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Registra Studente nel Sistema';
-            }
-        });
+<script>
+    const API = 'https://muledemo-exp-portal.dw4w1g-2.gbr-e1.cloudhub.io/api';
 
-        // --- Carica tabella studenti ---
-        async function loadStudenti() {
-            try {
-                const res = await fetch(API);
-                const studenti = await res.json();
-                const tbody = document.getElementById('studentiTableBody');
+    // ---- Tab switch ----
+    function switchTab(tab) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelector(`.tab[onclick="switchTab('${tab}')"]`).classList.add('active');
+        document.getElementById('tab-' + tab).classList.add('active');
+    }
 
-                if (!studenti.length) {
-                    tbody.innerHTML = `<tr><td colspan="5">
-                        <div class="empty-state">
-                            <div class="empty-state-icon">🎓</div>
-                            <div class="empty-state-text">Nessuno studente ancora registrato</div>
-                        </div></td></tr>`;
-                    return;
-                }
+    // ---- Alert helpers ----
+    function showAlert(id, msg, type) {
+        const el = document.getElementById(id);
+        el.textContent = msg;
+        el.className = `alert show alert-${type}`;
+        setTimeout(() => { el.classList.remove('show'); }, 5000);
+    }
 
-                tbody.innerHTML = studenti.map(s => {
-                    const nome = `${s.nome || ''} ${s.cognome || ''}`.trim();
-                    const email = s.email ? `<br><small style="color:#3a6a9a">${s.email}</small>` : '';
-                    const data = s.data_registrazione
-                        ? new Date(s.data_registrazione).toLocaleString('it-IT', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
-                        : '—';
-                    const badge = s.sincronizzato
-                        ? `<span class="badge badge-synced">✓ Sincronizzato</span>${s.sf_id ? '<br><span class="sf-id">' + s.sf_id.substring(0,15) + '…</span>' : ''}`
-                        : `<span class="badge badge-pending">⏳ In attesa</span>`;
+    // ---- Carica studenti ----
+    async function loadStudenti() {
+        try {
+            const res = await fetch(`${API}/studenti`);
+            const data = await res.json();
+            const tbody = document.getElementById('studentiTableBody');
+            tbody.innerHTML = data.length === 0
+                ? '<tr><td colspan="7" class="loading">Nessuno studente registrato</td></tr>'
+                : data.map(s => `
+                    <tr>
+                        <td>${s.id}</td>
+                        <td>${s.nome || '<span style="color:#4a6080">—</span>'}</td>
+                        <td><strong>${s.cognome}</strong></td>
+                        <td>${s.email || '—'}</td>
+                        <td>${s.telefono || '—'}</td>
+                        <td style="font-family:monospace;font-size:11px">${s.codice_fiscale || '—'}</td>
+                        <td><button class="btn btn-secondary btn-sm" onclick="loadIscrizioniStudente(${s.id})">Iscrizioni</button></td>
+                    </tr>`).join('');
 
-                    return `<tr>
-                        <td><strong>${nome}</strong>${email}</td>
-                        <td style="font-size:12px">${s.negozio || '—'}</td>
-                        <td style="font-size:12px">${s.tipo_transazione || '—'}</td>
-                        <td style="font-size:12px;color:#6080a0">${data}</td>
-                        <td>${badge}</td>
-                    </tr>`;
-                }).join('');
-            } catch (e) {
-                // silenzioso, DB potrebbe non essere ancora pronto
-            }
+            // Aggiorna i select
+            const opts = data.map(s => `<option value="${s.id}">${s.cognome} ${s.nome || ''}</option>`).join('');
+            document.getElementById('enrollStudenteId').innerHTML = '<option value="">— seleziona studente —</option>' + opts;
+            document.getElementById('filterStudente').innerHTML = '<option value="">— seleziona studente —</option>' + opts;
+        } catch (e) {
+            document.getElementById('studentiTableBody').innerHTML =
+                `<tr><td colspan="7" class="loading" style="color:#dc6f6f">Errore: ${e.message} — assicurati che exp-portal (8087) sia attivo</td></tr>`;
         }
+    }
 
-        // Carica subito e poi ogni 10 secondi
-        loadStudenti();
-        setInterval(loadStudenti, 10000);
-    </script>
+    // ---- Carica corsi ----
+    async function loadCorsi() {
+        try {
+            const res = await fetch(`${API}/corsi`);
+            const data = await res.json();
+            const tbody = document.getElementById('corsiTableBody');
+            tbody.innerHTML = data.map(c => `
+                <tr>
+                    <td>${c.id}</td>
+                    <td><strong>${c.nome_corso}</strong></td>
+                    <td>${c.facolta || '—'}</td>
+                    <td>${c.crediti} CFU</td>
+                    <td>
+                        <span class="badge ${c.posti_disponibili > 10 ? 'badge-green' : c.posti_disponibili > 0 ? 'badge-yellow' : 'badge-blue'}">
+                            ${c.posti_disponibili}
+                        </span>
+                    </td>
+                    <td>${c.anno_accademico || '—'}</td>
+                </tr>`).join('');
+
+            const opts = data.map(c => `<option value="${c.id}">${c.nome_corso} (${c.posti_disponibili} posti)</option>`).join('');
+            document.getElementById('enrollCorsoId').innerHTML = '<option value="">— seleziona corso —</option>' + opts;
+        } catch (e) {
+            document.getElementById('corsiTableBody').innerHTML =
+                `<tr><td colspan="6" class="loading" style="color:#dc6f6f">Errore: ${e.message}</td></tr>`;
+        }
+    }
+
+    // ---- Carica iscrizioni ----
+    async function loadIscrizioni() {
+        const studenteId = document.getElementById('filterStudente').value;
+        if (!studenteId) return;
+        loadIscrizioniStudente(studenteId);
+    }
+
+    async function loadIscrizioniStudente(studenteId) {
+        try {
+            switchTab('iscrizioni');
+            document.getElementById('filterStudente').value = studenteId;
+            const res = await fetch(`${API}/studenti/${studenteId}/iscrizioni`);
+            const data = await res.json();
+            const tbody = document.getElementById('iscrizioniTableBody');
+            tbody.innerHTML = data.length === 0
+                ? '<tr><td colspan="6" class="loading">Nessuna iscrizione</td></tr>'
+                : data.map(i => `
+                    <tr>
+                        <td>${i.id}</td>
+                        <td><strong>${i.corso ? i.corso.nome_corso : '—'}</strong></td>
+                        <td>${i.tipo_iscrizione}</td>
+                        <td>${i.anno_accademico || '—'}</td>
+                        <td><span class="badge ${i.stato === 'CONFERMATA' ? 'badge-green' : 'badge-yellow'}">${i.stato}</span></td>
+                        <td style="font-size:11px">${i.data_iscrizione ? new Date(i.data_iscrizione).toLocaleDateString('it-IT') : '—'}</td>
+                    </tr>`).join('');
+        } catch (e) {
+            document.getElementById('iscrizioniTableBody').innerHTML =
+                `<tr><td colspan="6" class="loading" style="color:#dc6f6f">Errore: ${e.message}</td></tr>`;
+        }
+    }
+
+    // ---- Submit registrazione studente ----
+    document.getElementById('studenteForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+            nome:           document.getElementById('nome').value,
+            cognome:        document.getElementById('cognome').value,
+            email:          document.getElementById('email').value,
+            telefono:       document.getElementById('telefono').value,
+            codice_fiscale: document.getElementById('codice_fiscale').value.toUpperCase()
+        };
+
+        try {
+            const res = await fetch(`${API}/studenti`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                const note = data.note ? ` (${data.note})` : '';
+                showAlert('alertStudente', `✓ Studente registrato con ID ${data.id}${note}`, 'success');
+                e.target.reset();
+                loadStudenti();
+            } else {
+                showAlert('alertStudente', `✗ ${data.message || data.error}`, 'error');
+            }
+        } catch (err) {
+            showAlert('alertStudente', `✗ Errore di rete: ${err.message}`, 'error');
+        }
+    });
+
+    // ---- Submit iscrizione ----
+    async function iscriviStudente() {
+        const studenteId = document.getElementById('enrollStudenteId').value;
+        const corsoId    = document.getElementById('enrollCorsoId').value;
+        if (!studenteId || !corsoId) {
+            showAlert('alertIscrizione', 'Seleziona studente e corso', 'warn');
+            return;
+        }
+        const payload = {
+            studente_id:     parseInt(studenteId),
+            corso_id:        parseInt(corsoId),
+            tipo_iscrizione: document.getElementById('tipoIscrizione').value,
+            anno_accademico: document.getElementById('annoAccademico').value
+        };
+
+        try {
+            const res = await fetch(`${API}/iscrizioni`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                showAlert('alertIscrizione',
+                    `✓ Iscrizione #${data.iscrizione_id} per ${data.studente?.cognome} a "${data.corso?.nome_corso}"`,
+                    'success');
+                loadCorsi();
+            } else {
+                showAlert('alertIscrizione', `✗ ${data.message || data.error}`, 'error');
+            }
+        } catch (err) {
+            showAlert('alertIscrizione', `✗ Errore di rete: ${err.message}`, 'error');
+        }
+    }
+
+    // ---- Init ----
+    loadStudenti();
+    loadCorsi();
+</script>
 </body>
 </html>
