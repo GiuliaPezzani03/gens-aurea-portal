@@ -367,7 +367,10 @@
     async function loadCorsi() {
         try {
             const res = await fetch(`${API}/corsi`);
-            const data = await res.json();
+            const text = await res.text();
+            let data;
+            try { data = JSON.parse(text); }
+            catch { document.getElementById('corsiTableBody').innerHTML = `<tr><td colspan="6" class="loading" style="color:#dc6f6f">Server error: ${text.substring(0, 300)}</td></tr>`; return; }
             const tbody = document.getElementById('corsiTableBody');
             tbody.innerHTML = data.map(c => `
                 <tr>
@@ -403,7 +406,10 @@
             switchTab('iscrizioni');
             document.getElementById('filterStudente').value = studenteId;
             const res = await fetch(`${API}/studenti/${studenteId}/iscrizioni`);
-            const data = await res.json();
+            const text = await res.text();
+            let data;
+            try { data = JSON.parse(text); }
+            catch { document.getElementById('iscrizioniTableBody').innerHTML = `<tr><td colspan="6" class="loading" style="color:#dc6f6f">Server error: ${text.substring(0, 300)}</td></tr>`; return; }
             const tbody = document.getElementById('iscrizioniTableBody');
             tbody.innerHTML = data.length === 0
                 ? '<tr><td colspan="6" class="loading">Nessuna iscrizione</td></tr>'
@@ -439,7 +445,10 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
-            const data = await res.json();
+            const text = await res.text();
+            let data;
+            try { data = JSON.parse(text); }
+            catch { showAlert('alertStudente', `✗ Server error: ${text.substring(0, 300)}`, 'error'); return; }
 
             if (res.ok) {
                 const note = data.note ? ` (${data.note})` : '';
