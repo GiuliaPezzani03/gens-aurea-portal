@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GensAurea — Portale Iscrizioni (API-Led Demo)</title>
+    <title>Business Portal — API-Led Demo</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -135,29 +135,29 @@
 <body>
 
 <div class="header">
-    <div class="header-logo">GensAurea</div>
+    <div class="header-logo">BizPortal</div>
     <div class="header-divider"></div>
-    <div class="header-subtitle">Portale Iscrizioni</div>
+    <div class="header-subtitle">Client &amp; Orders</div>
     <span class="api-badge">EXP → PROC → SYS</span>
     <div class="header-badge">API-Led Demo</div>
 </div>
 
 <div class="container">
 
-    <!-- SIDEBAR: form registrazione e iscrizione -->
+    <!-- SIDEBAR -->
     <div class="sidebar">
 
-        <!-- Form registrazione studente -->
+        <!-- Form registrazione cliente -->
         <div class="card">
             <div class="card-title">
-                <span>Registra Studente</span>
-                <span class="api-badge layer-proc">proc-studentManagement</span>
+                <span>Registra Cliente</span>
+                <span class="api-badge layer-proc">proc-clientManagement</span>
             </div>
 
             <div class="layer-info">
-                <span class="layer-exp">exp-portal :8087</span> →
-                <span class="layer-proc">proc-studentMgmt :8085</span> →
-                <span class="layer-sys">sys-studenti :8081</span>
+                <span class="layer-exp">exp-portal</span> →
+                <span class="layer-proc">proc-clientMgmt</span> →
+                <span class="layer-sys">sys-clienti</span>
             </div>
 
             <form id="studenteForm">
@@ -176,7 +176,7 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label>Email</label>
-                        <input type="email" id="email" placeholder="mario.rossi@email.com"/>
+                        <input type="email" id="email" placeholder="mario.rossi@azienda.com"/>
                     </div>
                     <div class="form-group">
                         <label>Telefono</label>
@@ -185,56 +185,56 @@
                 </div>
                 <div class="form-row">
                     <div class="form-group full">
-                        <label>Codice Fiscale</label>
-                        <input type="text" id="codice_fiscale" placeholder="RSSMRA80A01H501U" style="text-transform:uppercase"/>
+                        <label>P.IVA / Cod. Cliente</label>
+                        <input type="text" id="codice_fiscale" placeholder="IT12345678901" style="text-transform:uppercase"/>
                     </div>
                 </div>
-                <button type="submit" class="btn btn-primary" style="width:100%">Registra Studente</button>
+                <button type="submit" class="btn btn-primary" style="width:100%">Registra Cliente</button>
             </form>
             <div class="alert" id="alertStudente"></div>
         </div>
 
-        <!-- Form iscrizione a corso -->
+        <!-- Form crea ordine -->
         <div class="card">
             <div class="card-title">
-                <span>Iscrivi a Corso</span>
-                <span class="api-badge layer-proc">proc-enrollmentManagement</span>
+                <span>Crea Ordine</span>
+                <span class="api-badge layer-proc">proc-orderManagement</span>
             </div>
 
             <div class="layer-info">
-                <span class="layer-exp">exp-portal :8087</span> →
-                <span class="layer-proc">proc-enrollmentMgmt :8086</span> →
-                <span class="layer-proc">proc-studentMgmt :8085</span> +
-                <span class="layer-sys">sys-corsi/iscrizioni/pagamenti</span>
+                <span class="layer-exp">exp-portal</span> →
+                <span class="layer-proc">proc-orderMgmt</span> →
+                <span class="layer-proc">proc-clientMgmt</span> +
+                <span class="layer-sys">sys-prodotti/ordini/pagamenti</span>
             </div>
 
             <div class="form-group" style="margin-bottom:12px">
-                <label>Studente</label>
+                <label>Cliente</label>
                 <select id="enrollStudenteId" class="enroll-select">
-                    <option value="">— seleziona studente —</option>
+                    <option value="">— seleziona cliente —</option>
                 </select>
             </div>
             <div class="form-group" style="margin-bottom:12px">
-                <label>Corso</label>
+                <label>Prodotto</label>
                 <select id="enrollCorsoId" class="enroll-select">
-                    <option value="">— caricamento corsi... —</option>
+                    <option value="">— caricamento prodotti... —</option>
                 </select>
             </div>
             <div class="form-row">
                 <div class="form-group">
-                    <label>Tipo Iscrizione</label>
+                    <label>Tipo Ordine</label>
                     <select id="tipoIscrizione">
-                        <option value="ordinaria">Ordinaria</option>
-                        <option value="fuori_corso">Fuori corso</option>
-                        <option value="udiente">Udiente</option>
+                        <option value="ordinaria">Standard</option>
+                        <option value="fuori_corso">Express</option>
+                        <option value="udiente">Premium</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Anno Accademico</label>
+                    <label>Periodo</label>
                     <input type="text" id="annoAccademico" value="2024/2025"/>
                 </div>
             </div>
-            <button class="btn btn-secondary" style="width:100%;margin-top:12px" onclick="iscriviStudente()">Iscrivi al Corso</button>
+            <button class="btn btn-secondary" style="width:100%;margin-top:12px" onclick="iscriviStudente()">Crea Ordine</button>
             <div class="alert" id="alertIscrizione"></div>
         </div>
 
@@ -243,22 +243,22 @@
     <!-- MAIN: tabelle dati -->
     <div class="main">
         <div class="tabs">
-            <div class="tab active" onclick="switchTab('studenti')">Studenti</div>
-            <div class="tab" onclick="switchTab('corsi')">Catalogo Corsi</div>
-            <div class="tab" onclick="switchTab('iscrizioni')">Iscrizioni</div>
+            <div class="tab active" onclick="switchTab('studenti')">Clienti</div>
+            <div class="tab" onclick="switchTab('corsi')">Catalogo Prodotti</div>
+            <div class="tab" onclick="switchTab('iscrizioni')">Ordini</div>
         </div>
 
-        <!-- Tab Studenti -->
+        <!-- Tab Clienti -->
         <div class="tab-content active" id="tab-studenti">
             <div class="layer-info" style="margin-bottom:16px">
-                Dati da: <span class="layer-exp">exp-portal :8087</span> →
-                <span class="layer-proc">proc-studentMgmt :8085</span> →
-                <span class="layer-sys">sys-studenti :8081</span>
+                Dati da: <span class="layer-exp">exp-portal</span> →
+                <span class="layer-proc">proc-clientMgmt</span> →
+                <span class="layer-sys">sys-clienti</span>
             </div>
             <table>
                 <thead>
                     <tr>
-                        <th>ID</th><th>Nome</th><th>Cognome</th><th>Email</th><th>Telefono</th><th>CF</th><th>Azioni</th>
+                        <th>ID</th><th>Nome</th><th>Cognome</th><th>Email</th><th>Telefono</th><th>P.IVA / Cod.</th><th>Azioni</th>
                     </tr>
                 </thead>
                 <tbody id="studentiTableBody">
@@ -267,16 +267,16 @@
             </table>
         </div>
 
-        <!-- Tab Corsi -->
+        <!-- Tab Prodotti -->
         <div class="tab-content" id="tab-corsi">
             <div class="layer-info" style="margin-bottom:16px">
-                Dati da: <span class="layer-exp">exp-portal :8087</span> →
-                <span class="layer-sys">sys-corsi :8082</span>
+                Dati da: <span class="layer-exp">exp-portal</span> →
+                <span class="layer-sys">sys-prodotti</span>
             </div>
             <table>
                 <thead>
                     <tr>
-                        <th>ID</th><th>Corso</th><th>Facoltà</th><th>Crediti</th><th>Posti Disponibili</th><th>Anno</th>
+                        <th>ID</th><th>Prodotto</th><th>Categoria</th><th>Punti</th><th>Disponibilità</th><th>Periodo</th>
                     </tr>
                 </thead>
                 <tbody id="corsiTableBody">
@@ -285,27 +285,27 @@
             </table>
         </div>
 
-        <!-- Tab Iscrizioni -->
+        <!-- Tab Ordini -->
         <div class="tab-content" id="tab-iscrizioni">
             <div class="layer-info" style="margin-bottom:16px">
-                Dati da: <span class="layer-exp">exp-portal :8087</span> →
-                <span class="layer-proc">proc-enrollmentMgmt :8086</span> →
-                <span class="layer-sys">sys-iscrizioni :8083</span> + <span class="layer-sys">sys-corsi :8082</span>
+                Dati da: <span class="layer-exp">exp-portal</span> →
+                <span class="layer-proc">proc-orderMgmt</span> →
+                <span class="layer-sys">sys-ordini</span> + <span class="layer-sys">sys-prodotti</span>
             </div>
             <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px">
                 <select id="filterStudente" style="padding:8px 12px;font-size:12px;background:#0d1526;border:1px solid #1e2d4a;color:#e0e8f0;border-radius:6px">
-                    <option value="">— seleziona studente —</option>
+                    <option value="">— seleziona cliente —</option>
                 </select>
                 <button class="btn btn-secondary btn-sm" onclick="loadIscrizioni()">Cerca</button>
             </div>
             <table>
                 <thead>
                     <tr>
-                        <th>ID</th><th>Corso</th><th>Tipo</th><th>Anno</th><th>Stato</th><th>Data</th>
+                        <th>ID</th><th>Prodotto</th><th>Tipo Ordine</th><th>Periodo</th><th>Stato</th><th>Data</th>
                     </tr>
                 </thead>
                 <tbody id="iscrizioniTableBody">
-                    <tr><td colspan="6" class="loading">Seleziona uno studente</td></tr>
+                    <tr><td colspan="6" class="loading">Seleziona un cliente</td></tr>
                 </tbody>
             </table>
         </div>
@@ -331,7 +331,7 @@
         setTimeout(() => { el.classList.remove('show'); }, 5000);
     }
 
-    // ---- Carica studenti ----
+    // ---- Carica clienti ----
     async function loadStudenti() {
         try {
             const res = await fetch(`${API}/studenti`);
@@ -341,7 +341,7 @@
             catch { document.getElementById('studentiTableBody').innerHTML = `<tr><td colspan="7" class="loading" style="color:#dc6f6f">Server error: ${text.substring(0, 300)}</td></tr>`; return; }
             const tbody = document.getElementById('studentiTableBody');
             tbody.innerHTML = data.length === 0
-                ? '<tr><td colspan="7" class="loading">Nessuno studente registrato</td></tr>'
+                ? '<tr><td colspan="7" class="loading">Nessun cliente registrato</td></tr>'
                 : data.map(s => `
                     <tr>
                         <td>${s.id}</td>
@@ -350,20 +350,19 @@
                         <td>${s.email || '—'}</td>
                         <td>${s.telefono || '—'}</td>
                         <td style="font-family:monospace;font-size:11px">${s.codice_fiscale || '—'}</td>
-                        <td><button class="btn btn-secondary btn-sm" onclick="loadIscrizioniStudente(${s.id})">Iscrizioni</button></td>
+                        <td><button class="btn btn-secondary btn-sm" onclick="loadIscrizioniStudente(${s.id})">Ordini</button></td>
                     </tr>`).join('');
 
-            // Aggiorna i select
             const opts = data.map(s => `<option value="${s.id}">${s.cognome} ${s.nome || ''}</option>`).join('');
-            document.getElementById('enrollStudenteId').innerHTML = '<option value="">— seleziona studente —</option>' + opts;
-            document.getElementById('filterStudente').innerHTML = '<option value="">— seleziona studente —</option>' + opts;
+            document.getElementById('enrollStudenteId').innerHTML = '<option value="">— seleziona cliente —</option>' + opts;
+            document.getElementById('filterStudente').innerHTML = '<option value="">— seleziona cliente —</option>' + opts;
         } catch (e) {
             document.getElementById('studentiTableBody').innerHTML =
-                `<tr><td colspan="7" class="loading" style="color:#dc6f6f">Errore: ${e.message} — assicurati che exp-portal (8087) sia attivo</td></tr>`;
+                `<tr><td colspan="7" class="loading" style="color:#dc6f6f">Errore: ${e.message}</td></tr>`;
         }
     }
 
-    // ---- Carica corsi ----
+    // ---- Carica prodotti ----
     async function loadCorsi() {
         try {
             const res = await fetch(`${API}/corsi`);
@@ -377,7 +376,7 @@
                     <td>${c.id}</td>
                     <td><strong>${c.nome_corso}</strong></td>
                     <td>${c.facolta || '—'}</td>
-                    <td>${c.crediti} CFU</td>
+                    <td>${c.crediti}</td>
                     <td>
                         <span class="badge ${c.posti_disponibili > 10 ? 'badge-green' : c.posti_disponibili > 0 ? 'badge-yellow' : 'badge-blue'}">
                             ${c.posti_disponibili}
@@ -386,33 +385,33 @@
                     <td>${c.anno_accademico || '—'}</td>
                 </tr>`).join('');
 
-            const opts = data.map(c => `<option value="${c.id}">${c.nome_corso} (${c.posti_disponibili} posti)</option>`).join('');
-            document.getElementById('enrollCorsoId').innerHTML = '<option value="">— seleziona corso —</option>' + opts;
+            const opts = data.map(c => `<option value="${c.id}">${c.nome_corso} (${c.posti_disponibili} disponibili)</option>`).join('');
+            document.getElementById('enrollCorsoId').innerHTML = '<option value="">— seleziona prodotto —</option>' + opts;
         } catch (e) {
             document.getElementById('corsiTableBody').innerHTML =
                 `<tr><td colspan="6" class="loading" style="color:#dc6f6f">Errore: ${e.message}</td></tr>`;
         }
     }
 
-    // ---- Carica iscrizioni ----
+    // ---- Carica ordini ----
     async function loadIscrizioni() {
-        const studenteId = document.getElementById('filterStudente').value;
-        if (!studenteId) return;
-        loadIscrizioniStudente(studenteId);
+        const clienteId = document.getElementById('filterStudente').value;
+        if (!clienteId) return;
+        loadIscrizioniStudente(clienteId);
     }
 
-    async function loadIscrizioniStudente(studenteId) {
+    async function loadIscrizioniStudente(clienteId) {
         try {
             switchTab('iscrizioni');
-            document.getElementById('filterStudente').value = studenteId;
-            const res = await fetch(`${API}/studenti/${studenteId}/iscrizioni`);
+            document.getElementById('filterStudente').value = clienteId;
+            const res = await fetch(`${API}/studenti/${clienteId}/iscrizioni`);
             const text = await res.text();
             let data;
             try { data = JSON.parse(text); }
             catch { document.getElementById('iscrizioniTableBody').innerHTML = `<tr><td colspan="6" class="loading" style="color:#dc6f6f">Server error: ${text.substring(0, 300)}</td></tr>`; return; }
             const tbody = document.getElementById('iscrizioniTableBody');
             tbody.innerHTML = data.length === 0
-                ? '<tr><td colspan="6" class="loading">Nessuna iscrizione</td></tr>'
+                ? '<tr><td colspan="6" class="loading">Nessun ordine trovato</td></tr>'
                 : data.map(i => `
                     <tr>
                         <td>${i.id}</td>
@@ -428,7 +427,7 @@
         }
     }
 
-    // ---- Submit registrazione studente ----
+    // ---- Submit registrazione cliente ----
     document.getElementById('studenteForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const payload = {
@@ -452,7 +451,7 @@
 
             if (res.ok) {
                 const note = data.note ? ` (${data.note})` : '';
-                showAlert('alertStudente', `✓ Studente registrato con ID ${data.id}${note}`, 'success');
+                showAlert('alertStudente', `✓ Cliente registrato con ID ${data.id}${note}`, 'success');
                 e.target.reset();
                 loadStudenti();
             } else {
@@ -463,17 +462,17 @@
         }
     });
 
-    // ---- Submit iscrizione ----
+    // ---- Submit ordine ----
     async function iscriviStudente() {
-        const studenteId = document.getElementById('enrollStudenteId').value;
-        const corsoId    = document.getElementById('enrollCorsoId').value;
-        if (!studenteId || !corsoId) {
-            showAlert('alertIscrizione', 'Seleziona studente e corso', 'warn');
+        const clienteId  = document.getElementById('enrollStudenteId').value;
+        const prodottoId = document.getElementById('enrollCorsoId').value;
+        if (!clienteId || !prodottoId) {
+            showAlert('alertIscrizione', 'Seleziona cliente e prodotto', 'warn');
             return;
         }
         const payload = {
-            studente_id:     parseInt(studenteId),
-            corso_id:        parseInt(corsoId),
+            studente_id:     parseInt(clienteId),
+            corso_id:        parseInt(prodottoId),
             tipo_iscrizione: document.getElementById('tipoIscrizione').value,
             anno_accademico: document.getElementById('annoAccademico').value
         };
@@ -490,7 +489,7 @@
 
             if (res.ok) {
                 showAlert('alertIscrizione',
-                    `✓ Iscrizione #${data.iscrizione_id} per ${data.studente?.cognome} a "${data.corso?.nome_corso}"`,
+                    `✓ Ordine #${data.iscrizione_id} per ${data.studente?.cognome} — "${data.corso?.nome_corso}"`,
                     'success');
                 loadCorsi();
             } else {
